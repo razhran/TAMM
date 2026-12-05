@@ -1,0 +1,95 @@
+let state,tab,scan,plans=[];
+const $=id=>document.getElementById(id);
+const t=(a,b)=>state.language==='ar'?a:b;
+function el(tag,txt,cls){let e=document.createElement(tag);
+if(txt!==undefined)e.textContent=txt;
+if(cls)e.className=cls;
+return e;
+}
+function button(txt,fn,cls=''){let b=el('button',txt,cls);
+b.onclick=fn;
+return b;
+}
+function base(){document.documentElement.lang=state.language;
+document.documentElement.dir=t('rtl','ltr');
+document.documentElement.dataset.theme=state.theme==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):state.theme;
+$('lang').textContent=t('EN','عربي');
+$('tag').textContent=t('بياناتك جاهزة، متى ما احتجتها.','Your details. Ready when you are.');
+$('footer').textContent=t('محلي بالكامل · لا خوادم · لا إرسال تلقائي','Local only · No servers · Never auto-submits');
+}
+function home(){base();
+let m=$('main');
+m.replaceChildren();
+let count=Object.values(state.values).filter(x=>x.trim()).length+state.custom.filter(x=>x.value.trim()).length;
+let c=el('section',undefined,'card hero');
+c.append(el('span',t('تعبئة عند الطلب','On-demand autofill'),'badge'),el('h1',count?t('بياناتك جاهزة','Your details are ready'):t('ابدأ بإضافة بياناتك','Set up your details')),el('p',t(`${count} معلومة محفوظة محلياً. افتح نموذج التقديم ثم افحصه.`,`${count} details saved locally. Open an application form and scan it.`),'muted'));
+let b=button(t('فحص النموذج','Scan form'),runScan,'full');
+b.disabled=!count;
+c.append(b);
+m.append(c,button(t('بياناتي والإعدادات','My details & settings'),()=>chrome.runtime.openOptionsPage(),'secondary full'),el('p',t('راجع الموقع قبل مشاركة الهوية أو العنوان.','Verify the website before sharing your ID or address.'),'muted'));
+}
+function message(title,body){let m=$('main');
+m.replaceChildren();
+let c=el('div',undefined,'card stack');
+c.append(el('h2',title),el('p',body,'muted'),button(t('رجوع','Back'),home,'secondary'));
+m.append(c);
+}
+async function runScan(){let m=$('main');
+m.replaceChildren(el('div',t('جاري فحص الصفحة…','Scanning page…'),'card'));
+try{[tab]=await chrome.tabs.query({active:true,currentWindow:true});
+if(!/^https?:/.test(tab.url||''))throw Error('page');
+let r=await chrome.scripting.executeScript({target:{tabId:tab.id},func:pageScan});
+scan=r[0].result;
+plans=matchFields(scan.items,state);
+review();
+}catch{message(t('تعذر فحص الصفحة','Unable to scan page'),t('افتح صفحة ويب عادية تحتوي على النموذج.','Open a regular website containing the form.'));
+}}
+function review(){let m=$('main');
+m.replaceChildren();
+let c=el('section',undefined,'card stack');
+c.append(el('h2',t('راجع قبل التعبئة','Review before filling')),el('small',new URL(scan.url).host),el('div',`${plans.length} / ${scan.items.length}`,'stat'),el('p',t('اختر الحقول التي تبي تعبّيها. لن نغير الحقول المكتملة.', 'Select fields to fill. Existing values are preserved.'),'muted'));
+let list=el('div',undefined,'review');
+for(const p of plans){let l=el('label');
+let check=el('input');
+check.type='checkbox';
+check.checked=true;
+p.selected=true;
+let box=el('div');
+let f=fields.find(f=>f[0]===p.key);
+box.append(el('strong',p.hints[0]||p.hints[1]||p.hints[2]|| (f?t(f[1],f[2]):p.key)),el('span',p.display,'val'));
+l.append(check,box);
+check.onchange=()=>{p.selected=check.checked;
+update();
+};
+list.append(l);
+}if(!plans.length)list.append(el('p',t('لا توجد مطابقات مؤكدة. تأكد من إضافة بياناتك أو أكمل الحقول يدوياً.','No confident matches. Add details or complete fields manually.'),'muted'));
+c.append(list);
+let confirm=button('',fill,'full');
+function update(){let n=plans.filter(x=>x.selected).length;
+confirm.textContent=t(`تعبئة ${n} حقول`,`Fill ${n} fields`);
+confirm.disabled=!n;
+}update();
+c.append(confirm,button(t('إلغاء','Cancel'),home,'secondary'));
+m.append(c);
+}
+async function fill(){let selected=plans.filter(p=>p.selected).map(({id,value,display,equivalents})=>({id,value,display,equivalents}));
+$('main').replaceChildren(el('div',t('جاري التعبئة…','Filling…'),'card'));
+try{let r=await chrome.scripting.executeScript({target:{tabId:tab.id},func:pageFill,args:[scan.token,selected]});
+let result=r[0].result;
+if(result.stale)throw Error('stale');
+let good=result.results.filter(x=>x.ok).length;
+let c=el('section',undefined,'card stack');
+c.append(el('span',t('انتهت المحاولة','Finished'),'badge'),Object.assign(el('div',`${good} / ${selected.length}`,'stat'),{dir:'ltr'}),el('h2',good===0?t('لم تتم تعبئة أي حقل','No fields filled'):good===selected.length?t('تمت تعبئة الحقول','Fields filled'):t('تمت التعبئة جزئياً','Partially filled')),el('p',t('راجع البيانات قبل إرسال الطلب.','Review the data before submitting.'),'muted'));
+for(const x of result.results.filter(x=>!x.ok)){let p=plans.find(p=>p.id===x.id);
+c.append(el('div',t('تعذر: ','Not filled: ')+(p.hints.find(Boolean)||p.key),'warning'));
+}c.append(button(t('إعادة فحص النموذج','Scan again'),runScan),button(t('رجوع','Back'),home,'secondary'));
+$('main').replaceChildren(c);
+}catch{message(t('تغيرت الصفحة','Page changed'),t('أعد الفحص قبل التعبئة.','Scan again before filling.'));
+}}(async()=>{state=await loadState();
+$('lang').onclick=async()=>{state.language=t('en','ar');
+await saveState(state);
+home();
+};
+home();
+})();
+

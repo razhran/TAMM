@@ -1,0 +1,4 @@
+# Privacy
+TAMM stores user-entered profile data and preferences in the local browser extension storage, without encryption. It does not transmit data to a TAMM server or any analytics service. On request it reads form metadata in the active tab, matches locally, then writes only approved values to the destination site. That site may process or transmit those values under its own privacy policy. Backups are unencrypted JSON files. Delete local data from settings or uninstall the extension. Backups must be deleted separately. No account or remote synchronization is provided.
+
+The optional right-click action scans only the focused field on demand, storing temporary field metadata (not the profile) in extension session storage until the picker is opened. Selected values are sent only after confirmation. No permanent access to all websites is requested.
