@@ -26,7 +26,7 @@ c.append(el('span',t('تعبئة عند الطلب','On-demand autofill'),'badge
 let b=button(t('فحص النموذج','Scan form'),runScan,'full');
 b.disabled=!count;
 c.append(b);
-m.append(c,button(t('بياناتي والإعدادات','My details & settings'),()=>chrome.runtime.openOptionsPage(),'secondary full'),el('p',t('راجع الموقع قبل مشاركة الهوية أو العنوان.','Verify the website before sharing your ID or address.'),'muted'));
+m.append(c,button(t('بياناتي والإعدادات','My details & settings'),()=>chrome.runtime.openOptionsPage(),'secondary full'),button(t('عن الأداة','About TAMM'),()=>chrome.tabs.create({url:chrome.runtime.getURL('about.html')}),'ghost full'),el('p',t('راجع الموقع قبل مشاركة الهوية أو العنوان.','Verify the website before sharing your ID or address.'),'muted'));
 }
 function message(title,body){let m=$('main');
 m.replaceChildren();
