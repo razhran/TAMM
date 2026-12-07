@@ -1,190 +1,69 @@
 <div align="center">
 
-<img src="icons/128.png" width="96" alt="TAMM Logo">
-
 # TAMM — تَمّ
-
 **Your details. Ready when you are.**
 
-A bilingual, local-first browser extension that makes repetitive forms effortless.
-
-![Version](https://img.shields.io/badge/version-1.3.0-123D3B)
-![License](https://img.shields.io/badge/license-MIT-123D3B)
-![Manifest](https://img.shields.io/badge/Manifest-V3-123D3B)
-![Privacy](https://img.shields.io/badge/privacy-local--first-123D3B)
-![Languages](https://img.shields.io/badge/languages-AR%20%7C%20EN-123D3B)
+![Version](https://img.shields.io/badge/version-1.3.0-123D3B) ![License](https://img.shields.io/badge/license-MIT-123D3B) ![Manifest](https://img.shields.io/badge/Manifest-V3-123D3B)
 
 </div>
 
-## Overview
+A bilingual, local-first Manifest V3 browser extension for repetitive forms, especially Saudi job applications. No account, server, analytics, or build step.
 
-TAMM is a free, open-source browser extension designed to simplify repetitive form filling, particularly job applications.
+## Installation (Chrome / Edge)
 
-Born from the frustration of repeatedly entering the same personal information across recruitment websites, TAMM turns your saved details into a reusable local profile.
+**[Download TAMM v1.3.0 (ZIP)](./TAMM-v1.3.0.zip)**
 
-Save your information once, review matched fields, and fill forms in seconds.
-
-No accounts. No subscriptions. No external servers.
+1. Download the ZIP file using the link above. No cloning or build process is required.
+2. Extract the ZIP and keep the `TAMM` folder on your computer.
+3. Open `chrome://extensions` (Chrome) or `edge://extensions` (Edge).
+4. Enable **Developer mode**, click **Load unpacked**, and select the extracted `TAMM` folder containing `manifest.json`.
+5. Pin TAMM, open **My details & settings**, and enter your information.
+6. Open a form, launch TAMM, scan, review the proposed values, and confirm. Review the website before submitting manually.
 
 ## Features
+- Arabic/English interface, RTL/LTR, light/dark/system themes.
+- Saudi national ID and separate Gregorian/Hijri dates, national address, contact, qualifications, employment, custom fields.
+- Additional education/work records can be activated individually; not automatically mapped to multiple repeated form sections.
+- Exact/strong bilingual field matching, native selects, date inputs, split date fields when explicitly labelled, radio groups, and best-effort ARIA comboboxes.
+- Existing field values are preserved; unmatched fields are skipped. Re-scan after dependent options or subsequent application steps appear.
+- JSON backup/import, local deletion, no dependencies.
 
-- **Smart Autofill** — Detects and matches form fields using a bilingual matching engine.
-- **Bilingual Matching** — Understands Arabic and English field labels, values, and common variations.
-- **Intelligent Dropdown Matching** — Handles education levels, nationalities, countries, marital status, and driving licenses.
-- **Hijri & Gregorian Dates** — Supports separate calendar systems and segmented date fields.
-- **Manual Autofill** — Access saved information directly through the browser's right-click menu.
-- **Saudi National Address** — Supports detailed national address information.
-- **Custom Fields** — Save additional information tailored to your needs.
-- **Backup & Restore** — Export and import your local profile.
-- **Modern Interface** — Arabic RTL, English LTR, and light and dark themes.
-- **Local-First Architecture** — No external runtime dependencies or cloud services.
+## About TAMM
 
-## How It Works
+The About page displays the current version, project description, MIT license, and developer contact icons.
 
-1. Save your personal details in TAMM.
-2. Open a website containing a form.
-3. Launch TAMM and scan the page.
-4. Review the detected fields.
-5. Confirm autofill.
+## Privacy and limitations
+Local data and exported backups are **not encrypted**. Do not store passwords, OTPs or banking credentials. The destination website can read values you approve for insertion, including while typing into a searchable combobox. Only use trusted sites. The extension does not submit forms, click Next, or upload files. Site code may still react to input events. Cross-origin iframes, nonstandard calendars, checkbox groups and closed shadow roots are not supported. Some dynamic widgets will require manual input. No guarantee of compatibility with every website. No security audit or store certification has been performed.
 
-Unmatched fields are left untouched, and forms are never submitted automatically.
+## Developer notes
+`schema.js`: profile schema, aliases, normalization and backup validation. `engine.js`: local matching. `page.js`: on-demand isolated DOM scanning and filling. `popup.js`: review and consent. `options.js`: profile management. Permissions: `activeTab`, `scripting`, `storage`, and `contextMenus` (the last one is required for the requested right-click manual-fill action). No broad host permissions. No external runtime packages. Test with `node tests/matcher.test.js`, `python tests/dom_test.py`, `python tests/catalog_dom_test.py`, and `python tests/options_ui_test.py` (Python Playwright and Chromium required for browser tests). The synthetic form is also available in `tests/demo.html`. Never commit actual backups.
 
-## Supported Information
+MIT license. The logo is a vector reconstruction of the selected Form Completion concept. Public release name/trademark availability has not been verified.
 
-| Category | Supported Data |
-|---|---|
-| Personal | Names, gender, nationality, marital status and blood type |
-| Identification | National ID, issuance location and expiration dates |
-| Contact | Phone numbers, email and emergency contacts |
-| Address | Country, city, district, street and Saudi National Address |
-| Education | Qualification, institution, major, GPA and graduation date |
-| Employment | Experience, employment status and relocation preferences |
-| Driving | License possession and license type |
-| Custom | User-defined fields |
+### v1.1.0
+- Broader bilingual matching, nearby labels, and grouped Hijri date fields.
+- Explicit three-part names and separate English father/grandfather names.
+- Saudi mobile formatting when a nine-digit field is indicated.
+- Accurate zero/partial success messaging. Existing profiles remain compatible.
 
-## Bilingual Matching Engine
+## Version 1.2.0
+- Full and three-part name labels use the same saved name for each language. Existing full names take precedence over older three-part values; the older value is migrated when no full name was saved. Individual name fields remain separate.
+- Gender, marital status, blood type and explicit yes/no answers use dropdowns. Hijri dates use a local Umm al-Qura calendar picker. Compare saved dates with official documents; the browser's calendar implementation may extrapolate outside its official data range.
+- Added emergency contact, engineering qualification, foreign degree, current employment, Jadarat registration and email confirmation matching.
+- Right-click an editable field and choose TAMM — Fill from my details. Focus the intended field first and verify its label and website before confirming. The extra `contextMenus` permission enables this feature; no all-sites access is requested.
+- Tests: `node tests/matcher.test.js`; optional browser fixture: `python tests/dom_test.py` (Python Playwright and Chromium required). These tests do not guarantee compatibility with every recruiting site or custom widget.
 
-TAMM uses a deterministic matching engine and localized value dictionaries instead of external AI services.
 
-Different representations of the same information can be recognized automatically.
+## Version 1.3.0
+- Added searchable country and nationality selectors covering the ISO 3166-1 country list (249 entries), localized through the browser's built-in `Intl.DisplayNames` API. No network lookup is used.
+- Country of residence, nationality, and country of study are separate profile fields. A Saudi nationality can match either a demonym such as `Saudi` / `سعودي` or a country option such as `Saudi Arabia` / `المملكة العربية السعودية`, while the residence-country field remains independent.
+- Added dropdowns for education level, driving-license type, employment status, and a separate yes/no driving-license possession field.
+- Migrates recognizable older text values (e.g. `سعودي`, `Saudi Arabia`, `دبلوم متوسط`, `خصوصي`) to stable internal codes while retaining unknown values.
+- Expanded field-aware option matching and manual right-click matching for country, nationality, degree, and license values. Text fields also receive localized labels instead of internal codes.
+- This release has unit coverage for country/nationality equivalence and legacy migration. Real-world custom dropdown compatibility still requires testing on target sites.
 
-| Arabic | English |
-|---|---|
-| أعزب | Single |
-| ذكر | Male |
-| دبلوم متوسط | Intermediate Diploma |
-| سعودي | Saudi Arabian |
-| المملكة العربية السعودية | Saudi Arabia |
+## Developer
 
-The engine also supports country and nationality matching across 249 countries and territories.
+Designed and developed by **Raed AlZahrani**.
 
-## Installation
-
-TAMM supports Google Chrome and Microsoft Edge.
-
-1. Download or clone this repository.
-2. Open `chrome://extensions` or `edge://extensions`.
-3. Enable Developer Mode.
-4. Select **Load unpacked**.
-5. Choose the folder containing `manifest.json`.
-6. Pin TAMM to your browser toolbar.
-
-No build process or package installation is required.
-
-## Privacy by Design
-
-TAMM is built around local-first principles.
-
-- No external servers.
-- No analytics or tracking.
-- No account registration.
-- No permanent access to all websites.
-- No automatic form submission.
-- User confirmation before filling.
-
-Profile data and exported backups are stored without encryption. Users should protect their browser profiles and backup files, particularly when storing identification information.
-
-Approved values become accessible to the destination website.
-
-See [Privacy Policy](PRIVACY.md) and [Security Policy](SECURITY.md) for more information.
-
-## Technology
-
-| Technology | Purpose |
-|---|---|
-| JavaScript | Core application logic |
-| HTML5 | Extension interfaces |
-| CSS3 | Visual design and themes |
-| Manifest V3 | Browser extension architecture |
-| Chrome Extension APIs | Storage, scripting and context menus |
-| Intl API | Country localization and calendar support |
-
-## Project Structure
-
-```text
-TAMM/
-├── icons/
-├── tests/
-├── manifest.json
-├── background.js
-├── engine.js
-├── schema.js
-├── hijri.js
-├── page.js
-├── popup.html
-├── popup.js
-├── options.html
-├── options.js
-├── manual.html
-├── manual.js
-├── style.css
-├── PRIVACY.md
-├── SECURITY.md
-├── CHANGELOG.md
-├── LICENSE
-└── README.md
-```
-
-## Testing
-
-Run the matching engine tests locally:
-
-```bash
-node tests/matcher.test.js
-```
-
-Additional browser-based tests are available in the `tests/` directory and require Python, Playwright, and Chromium.
-
-## Current Status
-
-TAMM v1.3.0 is prepared for its first public release.
-
-Standard form controls are supported, while some custom dropdowns, third-party widgets, and nonstandard calendars may require manual input.
-
-Compatibility improvements will continue through real-world testing and community feedback.
-
-## Contributing
-
-Contributions are welcome.
-
-Bug reports, improved field aliases, localization improvements, and browser compatibility fixes are particularly appreciated.
-
-Please avoid including personal information or real profile backups in public issues.
-
-## License
-
-Released under the [MIT License](LICENSE).
-
----
-
-<div align="center">
-
-**TAMM — تَمّ**
-
-*Your details. Ready when you are.*
-
-Built to make everyday digital tasks a little simpler.
-
-🇸🇦 Made in Saudi Arabia
-
-</div>
+[GitHub](https://github.com/razhran) · [X](https://x.com/razhran) · [Email](mailto:Rudyzhrani@gmail.com)
